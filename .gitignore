@@ -361,3 +361,38 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Created by GitHub Copilot: .NET / Visual Studio / VS Code
+# Build outputs
+bin/
+obj/
+**/bin/
+**/obj/
+
+# VS / IDE
+.vs/
+*.user
+*.suo
+*.userprefs
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# EF Core / SQLite local dbs
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets and local settings
+appsettings.Development.json
+secrets.json
+
+# Node/yarn (if any)
+node_modules/
+
+# Generated files
+wwwroot/*.map

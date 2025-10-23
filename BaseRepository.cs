@@ -41,7 +41,9 @@ namespace isgasoir
 
         public T update(T entity)
         {
-            throw new NotImplementedException();
+            _entities.Attach(entity);
+            _applicationContext.Entry(entity).State = EntityState.Modified;
+            return entity;
         }
 
        public  IQueryable<T> Query => _entities;

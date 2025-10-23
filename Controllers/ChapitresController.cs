@@ -34,13 +34,10 @@ namespace isgasoir.Controllers
             {
                 return NotFound();
             }
-            // Utilisation de la méthode findAll() qui retourne une List<Chapitre>
-            // Pour respecter la signature async, on peut utiliser Task.FromResult
             return await Task.FromResult(_unitOfWork.chapitreRepository.findAll());
         }
 
         // GET: api/Chapitres/5
-        // Remplacement de la méthode GetChapitre pour utiliser Task.FromResult afin de respecter la nature async
         [HttpGet("{id}")]
         public async Task<ActionResult<Chapitre>> GetChapitre(long id)
         {
@@ -59,7 +56,6 @@ namespace isgasoir.Controllers
         }
 
         // PUT: api/Chapitres/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
         public async Task<IActionResult> PutChapitre(long id, Chapitre chapitre)
         {
@@ -72,7 +68,6 @@ namespace isgasoir.Controllers
             {
                 await Task.Run(() =>
                 {
-                    // Ici, vous pouvez ajouter la logique de mise à jour si nécessaire, par exemple :
                      _unitOfWork.chapitreRepository.update(chapitre);
                     _unitOfWork.complete();
                 });
@@ -93,7 +88,6 @@ namespace isgasoir.Controllers
         }
 
         // POST: api/Chapitres
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost("{idm}")]
         public async Task<ActionResult<Chapitre>> PostChapitre(Chapitre chapitre, long idm)
         {
@@ -104,23 +98,19 @@ namespace isgasoir.Controllers
             await Task.Run(() =>
             {
                 Module? mod = _unitOfWork.moduleRepository.findById(idm);
-                if (mod == null)
-                {
-                    //throw new Exception("Module not found");
-                }
-                else
+                if (mod != null)
                 {
                     chapitre.Module = mod;
-                    _unitOfWork.chapitreRepository.add(chapitre);
-                    _unitOfWork.complete();
+                    chapitre.ModuleId = mod.Id;
                 }
+                _unitOfWork.chapitreRepository.add(chapitre);
+                _unitOfWork.complete();
             });
 
             return CreatedAtAction("GetChapitre", new { id = chapitre.Id }, chapitre);
         }
 
         // DELETE: api/Chapitres/5
-        // Remplacement de la méthode DeleteChapitre pour utiliser Task.Run afin d'utiliser l'opérateur await et corriger CS1998
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteChapitre(long id)
         {
@@ -147,13 +137,61 @@ namespace isgasoir.Controllers
             return (_unitOfWork.chapitreRepository.Query?.Any(e => e.Id == id)).GetValueOrDefault();
         }
 
+        // Old generate kept for compatibility
         [HttpGet("generate")]
         public async Task<IActionResult> Generate(string prompt)
         {
             var result = await _llmApi.GenerateTextAsync(prompt);
-
             return Ok(result);
         }
 
+        // New structured generation endpoint
+        [HttpPost("generate-structured")]
+        public async Task<ActionResult<ChapterGenResult>> GenerateStructured([FromBody] GenerateRequest req)
+        {
+            if (string.IsNullOrWhiteSpace(req.Subject)) return BadRequest("subject required");
+            var result = await _llmApi.GenerateChapitreAsync(req.Subject);
+            return Ok(result);
+        }
+
+        // Validate and persist generated chapter
+        [HttpPost("validate")] 
+        public async Task<ActionResult<Chapitre>> ValidateAndSave([FromBody] ValidateChapterRequest req)
+        {
+            if (req.ModuleId == null || req.ModuleId <= 0)
+                return BadRequest("ModuleId is required");
+
+            var module = _unitOfWork.moduleRepository.findById(req.ModuleId.Value);
+            if (module == null) return NotFound($"Module {req.ModuleId} not found");
+
+            var chapitre = new Chapitre
+            {
+                Title = req.Title ?? string.Empty,
+                Description = req.Description,
+                Objectifs = req.Objectifs,
+                Content = req.Content ?? string.Empty,
+                Duree = req.Duree ?? 0,
+                ModuleId = req.ModuleId.Value,
+                Module = module
+            };
+
+            await Task.Run(() =>
+            {
+                _unitOfWork.chapitreRepository.add(chapitre);
+                _unitOfWork.complete();
+            });
+            return CreatedAtAction(nameof(GetChapitre), new { id = chapitre.Id }, chapitre);
+        }
+
+        public class GenerateRequest { public string Subject { get; set; } = string.Empty; }
+        public class ValidateChapterRequest
+        {
+            public string? Title { get; set; }
+            public string? Description { get; set; }
+            public string? Objectifs { get; set; }
+            public string? Content { get; set; }
+            public double? Duree { get; set; }
+            public long? ModuleId { get; set; }
+        }
     }
 }

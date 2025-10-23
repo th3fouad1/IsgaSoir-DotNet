@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Génération IA - Chapitres & Activités (Gemini)</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 0; background: #f6f8fa; }
+    header { background:#0d6efd; color:#fff; padding:16px; }
+    main { padding: 16px; display: block; width: 100%; box-sizing: border-box; }
+    .card { background:#fff; border:1px solid #e1e4e8; border-radius:8px; padding:16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+    h2 { margin-top:0; font-size:18px; }
+    label { display:block; margin:8px 0 4px; font-weight:600; }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea { width:100%; padding:8px; border:1px solid #ced4da; border-radius:6px; box-sizing: border-box; }
+    textarea { min-height: 80px; }
+    button { background:#0d6efd; color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; margin-right:8px; }
+    button.secondary { background:#6c757d; }
+    .row { display:flex; gap:8px; align-items:center; }
+    .muted { color:#6c757d; font-size:12px; }
+    ul { list-style:none; padding:0; margin:0; }
+    li { border-top:1px solid #eee; padding:8px 0; }
+    .out { background:#fafbfc; border:1px dashed #ddd; border-radius:6px; padding:8px; white-space:pre-wrap; }
+    footer { padding:12px 16px; font-size:12px; color:#666; }
+    .link { color:#0d6efd; cursor:pointer; text-decoration:underline; font-size:12px; margin-left:8px; }
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;}
+    .modal{background:#fff;border-radius:8px;max-width:800px;width:90%;max-height:80vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.2);}
+    .modal header{padding:12px 16px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+    .modal header h3{margin:0;font-size:18px}
+    .modal .content{padding:16px;white-space:pre-wrap}
+    .btn-close{background:#e9ecef;border:none;border-radius:4px;padding:6px 10px;cursor:pointer}
+    .pill{display:inline-block;background:#eef;padding:2px 6px;border-radius:4px;font-size:12px;margin-right:6px}
+    nav { display:flex; gap:8px; background:#fff; border-bottom:1px solid #e1e4e8; padding:8px 16px; position:sticky; top:0; z-index:10; }
+    nav .nav-link { padding:6px 10px; border-radius:6px; color:#0d6efd; border:1px solid transparent; cursor:pointer; background:transparent; }
+    nav .nav-link.active { background:#e7f1ff; border-color:#b6daff; }
+    .view { display:none; }
+    .view.active { display:block; }
+    .grid-2 { display:grid; gap:16px; grid-template-columns: 1fr 1fr; }
+    .inline { display:inline-block; }
+    .small { font-size:12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="pageTitle">Génération IA - Chapitres & Activités (Gemini)</h1>
+  </header>
+
+  <!-- Navigation -->
+  <nav>
+    <button class="nav-link active" data-view="view-generation">IA Génération</button>
+    <button class="nav-link" data-view="view-semestres">Semestres</button>
+    <button class="nav-link" data-view="view-modules">Modules</button>
+    <button class="nav-link" data-view="view-students">Étudiants</button>
+    <a class="nav-link inline small" href="/swagger" target="_blank" style="margin-left:auto">Swagger</a>
+  </nav>
+
+  <!-- Views -->
+  <main>
+    <!-- IA Generation View -->
+    <section id="view-generation" class="view active">
+      <div class="grid-2">
+        <!-- existing two cards: chapters and activities -->
+        <section class="card" id="chapters">
+          <h2>Chapitre</h2>
+          <label for="chapSubject">Sujet</label>
+          <input id="chapSubject" type="text" placeholder="Ex: Introduction aux structures de données" />
+          <div class="row" style="margin-top:8px;">
+            <button id="btnGenChap">Générer chapitre</button>
+            <span id="chapGenStatus" class="muted"></span>
+          </div>
+          <h3>Contenu généré</h3>
+          <label>Module</label>
+          <select id="chapModuleSelect"></select>
+          <label>Titre</label>
+          <input id="chapTitle" type="text" />
+          <label>Description</label>
+          <textarea id="chapDesc"></textarea>
+          <label>Objectifs</label>
+          <textarea id="chapObjs"></textarea>
+          <label>Contenu</label>
+          <textarea id="chapContent"></textarea>
+          <div class="row" style="margin-top:8px;">
+            <button id="btnSaveChap">Valider</button>
+            <span id="chapSaveStatus" class="muted"></span>
+          </div>
+          <h3 style="margin-top:16px;">Chapitres validés</h3>
+          <ul id="chapList"></ul>
+        </section>
+        <section class="card" id="activities">
+          <h2>Activité (TD/TP)</h2>
+          <label for="activityChapSelect">Chapitre</label>
+          <select id="activityChapSelect"></select>
+          <label for="actType">Type</label>
+          <select id="actType">
+            <option value="TD">TD</option>
+            <option value="TP">TP</option>
+          </select>
+          <label for="actSubject">Sujet</label>
+          <input id="actSubject" type="text" placeholder="Ex: Exercices sur les listes chaînées" />
+          <div class="row" style="margin-top:8px;">
+            <button id="btnGenAct">Générer activité</button>
+            <span id="actGenStatus" class="muted"></span>
+          </div>
+          <h3>Contenu généré</h3>
+          <label>Titre</label>
+          <input id="actTitle" type="text" />
+          <label>Description</label>
+          <textarea id="actDesc"></textarea>
+          <label>Consignes</label>
+          <textarea id="actConsignes"></textarea>
+          <div class="row" style="margin-top:8px;">
+            <button id="btnSaveAct">Valider</button>
+            <span id="actSaveStatus" class="muted"></span>
+          </div>
+          <h3 style="margin-top:16px;">Activités validées</h3>
+          <ul id="actList"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- Semestres View -->
+    <section id="view-semestres" class="view">
+      <div class="grid-2">
+        <section class="card">
+          <h2>Ajouter un semestre</h2>
+          <label>Nom</label>
+          <input id="semName" type="text" placeholder="S1, S2, ..." />
+          <div class="row" style="margin-top:8px;">
+            <button id="btnAddSem">Ajouter</button>
+            <span id="semAddStatus" class="muted"></span>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Semestres</h2>
+          <ul id="semList"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- Modules View -->
+    <section id="view-modules" class="view">
+      <div class="grid-2">
+        <section class="card">
+          <h2>Générer un module (LLM)</h2>
+          <label>Semestre</label>
+          <select id="modSemSelectGen"></select>
+          <label>Sujet</label>
+          <input id="modSubject" type="text" placeholder="Ex: Programmation Orientée Objet" />
+          <div class="row" style="margin-top:8px;">
+            <button id="btnGenMod">Générer module</button>
+            <span id="modGenStatus" class="muted"></span>
+          </div>
+          <h3>Contenu généré</h3>
+          <label>Nom</label>
+          <input id="modGenName" type="text" />
+          <label>Coefficient</label>
+          <input id="modGenCoiff" type="number" step="0.1" min="0" value="1" />
+          <div class="row" style="margin-top:8px;">
+            <button id="btnSaveModGen">Valider</button>
+            <span id="modSaveStatus" class="muted"></span>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Ajouter un module (manuel)</h2>
+          <label>Semestre</label>
+          <select id="modSemSelect"></select>
+          <label>Nom</label>
+          <input id="modName" type="text" placeholder="Ex: POO" />
+          <label>Coefficient</label>
+          <input id="modCoiff" type="number" step="0.1" min="0" value="1" />
+          <div class="row" style="margin-top:8px;">
+            <button id="btnAddMod">Ajouter</button>
+            <span id="modAddStatus" class="muted"></span>
+          </div>
+          <h3 style="margin-top:16px;">Modules</h3>
+          <ul id="modList"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- Students View -->
+    <section id="view-students" class="view">
+      <div class="grid-2">
+        <section class="card">
+          <h2>Ajouter un étudiant</h2>
+          <label>Nom</label>
+          <input id="stuNom" type="text" />
+          <label>Prénom</label>
+          <input id="stuPrenom" type="text" />
+          <label>Genre</label>
+          <select id="stuGender"><option value="M">M</option><option value="F">F</option></select>
+          <label>Date</label>
+          <input id="stuDate" type="date" />
+          <div class="row" style="margin-top:8px;">
+            <button id="btnAddStu">Ajouter</button>
+            <span id="stuAddStatus" class="muted"></span>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Étudiants</h2>
+          <ul id="studList"></ul>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal details -->
+  <div id="detailBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <header>
+        <h3 id="detailTitle">Détails</h3>
+        <button id="detailClose" class="btn-close">Fermer</button>
+      </header>
+      <div class="content" id="detailBody"></div>
+    </div>
+  </div>
+
+  <footer>
+    developpé par ERRAHIMI Fouad 2CI ISI FTA
+  </footer>
+  <script>
+    async function fetchJson(url, options) {
+      const res = await fetch(url, options);
+      const text = await res.text();
+      if (!res.ok) {
+        try {
+          const j = JSON.parse(text);
+          const msg = j.error || j.title || j.message || text;
+          throw new Error(msg);
+        } catch {
+          throw new Error(text || `HTTP ${res.status}`);
+        }
+      }
+      return text ? JSON.parse(text) : {};
+    }
+
+    const api = {
+      genChap: async (subject) => fetchJson('/api/Chapitres/generate-structured', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject })}),
+      saveChap: async (payload) => fetchJson('/api/Chapitres/validate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)}),
+      listChaps: async () => fetchJson('/api/Chapitres'),
+
+      genAct: async (subject, type) => fetchJson('/api/Activites/generate-structured', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject, type })}),
+      saveAct: async (payload) => fetchJson('/api/Activites/validate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)}),
+      listActs: async () => fetchJson('/api/Activites'),
+    };
+
+    const els = {
+      chapSubject: document.getElementById('chapSubject'),
+      btnGenChap: document.getElementById('btnGenChap'),
+      chapGenStatus: document.getElementById('chapGenStatus'),
+      chapTitle: document.getElementById('chapTitle'),
+      chapDesc: document.getElementById('chapDesc'),
+      chapObjs: document.getElementById('chapObjs'),
+      chapContent: document.getElementById('chapContent'),
+      btnSaveChap: document.getElementById('btnSaveChap'),
+      chapSaveStatus: document.getElementById('chapSaveStatus'),
+      chapList: document.getElementById('chapList'),
+      chapModuleSelect: document.getElementById('chapModuleSelect'),
+
+      activityChapSelect: document.getElementById('activityChapSelect'),
+      actType: document.getElementById('actType'),
+      actSubject: document.getElementById('actSubject'),
+      btnGenAct: document.getElementById('btnGenAct'),
+      actGenStatus: document.getElementById('actGenStatus'),
+      actTitle: document.getElementById('actTitle'),
+      actDesc: document.getElementById('actDesc'),
+      actConsignes: document.getElementById('actConsignes'),
+      btnSaveAct: document.getElementById('btnSaveAct'),
+      actSaveStatus: document.getElementById('actSaveStatus'),
+      actList: document.getElementById('actList'),
+    };
+
+    async function refreshChapters() {
+      const items = await api.listChaps();
+      els.chapList.innerHTML = items.map(c => `<li><strong>${escapeHtml(c.title)}</strong> <span class="muted">#${c.id}</span> <span class="link" data-chap-id="${c.id}">Afficher</span></li>`).join('');
+      els.activityChapSelect.innerHTML = items.map(c => `<option value="${c.id}">${escapeHtml(c.title)} (#${c.id})</option>`).join('');
+      // wire clicks
+      els.chapList.querySelectorAll('[data-chap-id]').forEach(a=> a.addEventListener('click', (e)=>{
+        const id = Number(e.currentTarget.getAttribute('data-chap-id'));
+        showChapterDetails(id);
+      }));
+    }
+
+    async function refreshActivities() {
+      const items = await api.listActs();
+      els.actList.innerHTML = items.map(a => `<li>[${escapeHtml(a.type)}] <strong>${escapeHtml(a.title)}</strong> — <span class="muted">Chapitre #${a.chapitreId}</span> <span class="link" data-act-id="${a.id}">Afficher</span></li>`).join('');
+      // wire clicks
+      els.actList.querySelectorAll('[data-act-id]').forEach(a=> a.addEventListener('click', (e)=>{
+        const id = Number(e.currentTarget.getAttribute('data-act-id'));
+        showActivityDetails(id);
+      }));
+    }
+
+    async function populateChapModules(){
+      try{
+        const mods = await apiExt.listModules();
+        els.chapModuleSelect.innerHTML = mods.map(m=>`<option value="${m.id}">${escapeHtml(m.name)} (coef ${m.coiff})</option>`).join('');
+      }catch(e){ els.chapSaveStatus.textContent = 'Erreur chargement modules'; }
+    }
+
+    els.btnGenChap.addEventListener('click', async () => {
+      const subject = els.chapSubject.value.trim();
+      if (!subject) return;
+      els.chapGenStatus.textContent = 'Génération en cours...';
+      try {
+        const r = await api.genChap(subject);
+        els.chapTitle.value = r.title || '';
+        els.chapDesc.value = r.description || '';
+        els.chapObjs.value = r.objectifs || r.objectives || '';
+        els.chapContent.value = r.content || '';
+        els.chapGenStatus.textContent = 'Terminé';
+      } catch (e) {
+        els.chapGenStatus.textContent = String(e.message || e) || 'Erreur de génération';
+      }
+    });
+
+    els.btnSaveChap.addEventListener('click', async () => {
+      els.chapSaveStatus.textContent = 'Enregistrement...';
+      try {
+        const moduleId = Number(els.chapModuleSelect.value);
+        if (!moduleId) throw new Error('Sélectionnez un module');
+        const payload = {
+          title: els.chapTitle.value,
+          description: els.chapDesc.value,
+          objectifs: els.chapObjs.value,
+          content: els.chapContent.value,
+          duree: 0,
+          moduleId
+        };
+        await api.saveChap(payload);
+        els.chapSaveStatus.textContent = 'Enregistré';
+        await refreshChapters();
+      } catch (e) {
+        els.chapSaveStatus.textContent = String(e.message || e) || 'Erreur';
+      }
+    });
+
+    els.btnGenAct.addEventListener('click', async () => {
+      const subject = els.actSubject.value.trim();
+      const type = els.actType.value;
+      if (!subject) return;
+      els.actGenStatus.textContent = 'Génération en cours...';
+      try {
+        const r = await api.genAct(subject, type);
+        els.actTitle.value = r.title || '';
+        els.actDesc.value = r.description || '';
+        els.actConsignes.value = r.consignes || '';
+        els.actGenStatus.textContent = 'Terminé';
+      } catch (e) {
+        els.actGenStatus.textContent = String(e.message || e) || 'Erreur de génération';
+      }
+    });
+
+    els.btnSaveAct.addEventListener('click', async () => {
+      els.actSaveStatus.textContent = 'Enregistrement...';
+      try {
+        const payload = {
+          chapitreId: Number(els.activityChapSelect.value),
+          type: els.actType.value,
+          title: els.actTitle.value,
+          description: els.actDesc.value,
+          consignes: els.actConsignes.value,
+        };
+        if (!payload.chapitreId) throw new Error('Sélectionnez un chapitre avant de valider.');
+        await api.saveAct(payload);
+        els.actSaveStatus.textContent = 'Enregistré';
+        await refreshActivities();
+      } catch (e) {
+        els.actSaveStatus.textContent = String(e.message || e) || 'Erreur';
+      }
+    });
+
+    function escapeHtml(s) {
+      return String(s||'').replace(/[&<>"]+/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    }
+
+    function openModal(title, html){
+      document.getElementById('detailTitle').textContent = title || 'Détails';
+      document.getElementById('detailBody').innerHTML = html || '';
+      const b = document.getElementById('detailBackdrop');
+      b.style.display = 'flex';
+    }
+    function closeModal(){
+      document.getElementById('detailBackdrop').style.display = 'none';
+    }
+    document.getElementById('detailClose').addEventListener('click', closeModal);
+    document.getElementById('detailBackdrop').addEventListener('click', (e)=>{ if(e.target.id==='detailBackdrop') closeModal(); });
+    window.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+
+    async function showChapterDetails(id){
+      const c = await fetch(`/api/Chapitres/${id}`).then(r=>r.json());
+      const html = [
+        c.description ? `<div><span class='pill'>Description</span><div>${escapeHtml(c.description)}</div></div>`:'' ,
+        c.objectifs ? `<div style='margin-top:8px'><span class='pill'>Objectifs</span><div>${escapeHtml(c.objectifs)}</div></div>`:'' ,
+        c.content ? `<div style='margin-top:8px'><span class='pill'>Contenu</span><div>${escapeHtml(c.content)}</div></div>`:''
+      ].join('');
+      openModal(c.title || `Chapitre #${id}`, html);
+    }
+
+    async function showActivityDetails(id){
+      const a = await fetch(`/api/Activites/${id}`).then(r=>r.json());
+      let chapTitle = '';
+      try {
+        if (a.chapitreId) {
+          const ch = await fetch(`/api/Chapitres/${a.chapitreId}`).then(r=>r.json());
+          chapTitle = ch.title || `Chapitre #${a.chapitreId}`;
+        }
+      } catch {}
+      const html = [
+        `<div><span class='pill'>Type</span>${escapeHtml(a.type)}</div>`,
+        `<div style='margin-top:8px'><span class='pill'>Chapitre</span>${escapeHtml(chapTitle || ('#'+a.chapitreId))} <span class='link' data-open-chap='${a.chapitreId}'>Ouvrir</span></div>`,
+        a.description ? `<div style='margin-top:8px'><span class='pill'>Description</span><div>${escapeHtml(a.description)}</div></div>` : '',
+        a.consignes ? `<div style='margin-top:8px'><span class='pill'>Consignes</span><div>${escapeHtml(a.consignes)}</div></div>` : ''
+      ].join('');
+      openModal(a.title || `Activité #${id}`, html);
+      const open = document.querySelector('[data-open-chap]');
+      if (open) open.addEventListener('click', ()=> showChapterDetails(a.chapitreId));
+    }
+
+    // Extend API for Semestres, Modules, Students
+    const apiExt = {
+      listSemestres: async () => fetchJson('/api/Semestre'),
+      getSemestre: async (id) => fetchJson(`/api/Semestre/${id}`),
+      addSemestre: async (name) => fetchJson('/api/Semestre', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name }) }),
+
+      listModules: async () => fetchJson('/api/Modules'),
+      getModule: async (id) => fetchJson(`/api/Modules/${id}`),
+      addModule: async (idsem, payload) => fetchJson(`/api/Modules/${idsem}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }),
+      generateModule: async (subject) => fetchJson('/api/Modules/generate-structured', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ subject })}),
+      validateModule: async (payload) => fetchJson('/api/Modules/validate', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)}),
+
+      listStudents: async () => fetchJson('/api/StudentApi'),
+      addStudent: async (payload) => fetchJson('/api/StudentApi', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)})
+    };
+
+    // Navigation handling
+    const navLinks = document.querySelectorAll('nav .nav-link');
+    function updatePageTitle(viewId){
+      const map = {
+        'view-generation': 'Génération IA - Chapitres & Activités (Gemini)',
+        'view-semestres': 'Semestres',
+        'view-modules': 'Modules',
+        'view-students': 'Étudiants'
+      };
+      const t = map[viewId] || 'Application';
+      const h = document.getElementById('pageTitle');
+      if (h) h.textContent = t;
+      document.title = t;
+    }
+
+    function showView(id){
+      document.querySelectorAll('.view').forEach(v=> v.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      navLinks.forEach(l=> l.classList.toggle('active', l.getAttribute('data-view')===id));
+      updatePageTitle(id);
+      // lazy refresh per view
+      if (id==='view-semestres') initSemestres();
+      if (id==='view-modules') initModules();
+      if (id==='view-students') initStudents();
+      if (id==='view-generation') initGenerationView();
+    }
+    navLinks.forEach(l=>{
+      const v = l.getAttribute('data-view');
+      if (v) l.addEventListener('click', ()=> showView(v));
+    });
+
+    // Semestres UI
+    const semEls = {
+      semName: document.getElementById('semName'),
+      btnAddSem: document.getElementById('btnAddSem'),
+      semAddStatus: document.getElementById('semAddStatus'),
+      semList: document.getElementById('semList')
+    };
+
+    async function refreshSemestres(){
+      const items = await apiExt.listSemestres();
+      semEls.semList.innerHTML = items.map(s=> `<li><strong>${escapeHtml(s.name)}</strong> <span class='muted'>#${s.id}</span> <span class='link' data-sem-id='${s.id}'>Afficher</span></li>`).join('');
+      // populate sem select for modules too
+      const modSel = document.getElementById('modSemSelect');
+      if (modSel) modSel.innerHTML = items.map(s=> `<option value='${s.id}'>${escapeHtml(s.name)} (#${s.id})</option>`).join('');
+      const modGenSel = document.getElementById('modSemSelectGen');
+      if (modGenSel) modGenSel.innerHTML = modSel.innerHTML;
+      semEls.semList.querySelectorAll('[data-sem-id]').forEach(a=> a.addEventListener('click', async (e)=>{
+        const id = Number(e.currentTarget.getAttribute('data-sem-id'));
+        const s = await apiExt.getSemestre(id);
+        const html = [
+          `<div><span class='pill'>Nom</span>${escapeHtml(s.name)}</div>`,
+          (s.modules && s.modules.length) ? `<div style='margin-top:8px'><span class='pill'>Modules</span><ul>${s.modules.map(m=>`<li>${escapeHtml(m.name)} (coef ${m.coiff})</li>`).join('')}</ul></div>`: ''
+        ].join('');
+        openModal(`Semestre #${s.id}`, html);
+      }));
+    }
+
+    function initSemestres(){
+      refreshSemestres();
+    }
+
+    if (semEls.btnAddSem){
+      semEls.btnAddSem.addEventListener('click', async ()=>{
+        semEls.semAddStatus.textContent = 'Ajout...';
+        try{
+          const name = semEls.semName.value.trim();
+          if (!name) throw new Error('Nom requis');
+          await apiExt.addSemestre(name);
+          semEls.semAddStatus.textContent = 'OK';
+          semEls.semName.value = '';
+          await refreshSemestres();
+        }catch(e){ semEls.semAddStatus.textContent = String(e.message||e)||'Erreur'; }
+      });
+    }
+
+    // Modules UI
+    const modEls = {
+      modSemSelect: document.getElementById('modSemSelect'),
+      modName: document.getElementById('modName'),
+      modCoiff: document.getElementById('modCoiff'),
+      btnAddMod: document.getElementById('btnAddMod'),
+      modAddStatus: document.getElementById('modAddStatus'),
+      modList: document.getElementById('modList')
+    };
+
+    const modGenEls = {
+      modSemSelectGen: document.getElementById('modSemSelectGen'),
+      modSubject: document.getElementById('modSubject'),
+      btnGenMod: document.getElementById('btnGenMod'),
+      modGenStatus: document.getElementById('modGenStatus'),
+      modGenName: document.getElementById('modGenName'),
+      modGenCoiff: document.getElementById('modGenCoiff'),
+      btnSaveModGen: document.getElementById('btnSaveModGen'),
+      modSaveStatus: document.getElementById('modSaveStatus')
+    };
+
+    async function refreshModules(){
+      const items = await apiExt.listModules();
+      modEls.modList.innerHTML = items.map(m=> `<li><strong>${escapeHtml(m.name)}</strong> (coef ${m.coiff}) <span class='muted'>#${m.id}</span> <span class='link' data-mod-id='${m.id}'>Afficher</span></li>`).join('');
+      modEls.modList.querySelectorAll('[data-mod-id]').forEach(a=> a.addEventListener('click', async (e)=>{
+        const id = Number(e.currentTarget.getAttribute('data-mod-id'));
+        const m = await apiExt.getModule(id);
+        const html = [`<div><span class='pill'>Nom</span>${escapeHtml(m.name)}</div>`,`<div style='margin-top:8px'><span class='pill'>Coefficient</span>${escapeHtml(m.coiff)}</div>`].join('');
+        openModal(`Module #${m.id}`, html);
+      }));
+    }
+
+    function initModules(){
+      refreshSemestres(); // to fill select
+      refreshModules();
+    }
+
+    if (modEls.btnAddMod){
+      modEls.btnAddMod.addEventListener('click', async ()=>{
+        modEls.modAddStatus.textContent = 'Ajout...';
+        try{
+          const idsem = Number(modEls.modSemSelect.value);
+          if (!idsem) throw new Error('Choisir un semestre');
+          const name = modEls.modName.value.trim();
+          const coiff = Number(modEls.modCoiff.value);
+          if (!name) throw new Error('Nom requis');
+          await apiExt.addModule(idsem, { name, coiff });
+          modEls.modAddStatus.textContent = 'OK';
+          modEls.modName.value = '';
+          modEls.modCoiff.value = '1';
+          await refreshModules();
+        }catch(e){ modEls.modAddStatus.textContent = String(e.message||e)||'Erreur'; }
+      });
+    }
+
+    if (modGenEls.btnGenMod){
+      modGenEls.btnGenMod.addEventListener('click', async ()=>{
+        modGenEls.modGenStatus.textContent = 'Génération en cours...';
+        try{
+          const subject = modGenEls.modSubject.value.trim();
+          if (!subject) throw new Error('Sujet requis');
+          const r = await apiExt.generateModule(subject);
+          modGenEls.modGenName.value = r.name || '';
+          modGenEls.modGenCoiff.value = r.coiff ?? 1;
+          modGenEls.modGenStatus.textContent = 'Terminé';
+        }catch(e){ modGenEls.modGenStatus.textContent = String(e.message||e)||'Erreur'; }
+      });
+    }
+
+    if (modGenEls.btnSaveModGen){
+      modGenEls.btnSaveModGen.addEventListener('click', async ()=>{
+        modGenEls.modSaveStatus.textContent = 'Enregistrement...';
+        try{
+          const semestreId = Number(modGenEls.modSemSelectGen.value);
+          if (!semestreId) throw new Error('Choisir un semestre');
+          const payload = { semestreId, name: modGenEls.modGenName.value, coiff: Number(modGenEls.modGenCoiff.value) };
+          await apiExt.validateModule(payload);
+          modGenEls.modSaveStatus.textContent = 'Enregistré';
+          await refreshModules();
+        }catch(e){ modGenEls.modSaveStatus.textContent = String(e.message||e)||'Erreur'; }
+      });
+    }
+
+    // Students UI
+    const studEls = { studList: document.getElementById('studList') };
+    const stuEls = {
+      nom: document.getElementById('stuNom'), prenom: document.getElementById('stuPrenom'), gender: document.getElementById('stuGender'), date: document.getElementById('stuDate'),
+      btn: document.getElementById('btnAddStu'), status: document.getElementById('stuAddStatus')
+    };
+
+    async function refreshStudents(){
+      const items = await apiExt.listStudents();
+      studEls.studList.innerHTML = items.map(s=> `<li><strong>${escapeHtml(s.nom)} ${escapeHtml(s.prenom)}</strong> — <span class='muted'>#${s.id}</span> <span class='link' data-stu-id='${s.id}'>Afficher</span></li>`).join('');
+      // wire clicks
+      studEls.studList.querySelectorAll('[data-stu-id]').forEach(a=> a.addEventListener('click', (e)=>{
+        const id = Number(e.currentTarget.getAttribute('data-stu-id'));
+        showStudentDetails(id);
+      }));
+    }
+
+    async function showStudentDetails(id){
+      const s = await fetch(`/api/StudentApi/${id}`).then(r=>r.json());
+      const html = [
+        `<div><span class='pill'>Nom</span>${escapeHtml(s.nom)}</div>`,
+        `<div style='margin-top:8px'><span class='pill'>Prénom</span>${escapeHtml(s.prenom)}</div>`,
+        `<div style='margin-top:8px'><span class='pill'>Genre</span>${escapeHtml(s.gender)}</div>`,
+        s.date ? `<div style='margin-top:8px'><span class='pill'>Date</span>${escapeHtml(String(s.date))}</div>` : ''
+      ].join('');
+      openModal(`Étudiant #${s.id}`, html);
+    }
+
+    function initStudents(){ refreshStudents(); }
+
+    async function initGenerationView(){
+      await populateChapModules();
+      await refreshChapters();
+      await refreshActivities();
+    }
+
+    // Initial load
+    (async function init(){
+      await initGenerationView();
+      updatePageTitle(document.querySelector('.view.active')?.id || 'view-generation');
+    })();
+  </script>
+</body>
+</html>

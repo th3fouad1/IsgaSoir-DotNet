@@ -11,6 +11,7 @@
         public IBaseRepository<Semestre, long> semestreRepository { get; private set; }
         public IBaseRepository<Filiere, long> filiereRepository { get; private set; }
         public IBaseRepository<Chapitre, long> chapitreRepository { get; private set; }
+        public IBaseRepository<Activite, long> activiteRepository { get; private set; }
 
         public UnitOfWork(ApplicationContext context)
         {
@@ -22,13 +23,8 @@
             semestreRepository = new BaseRepository<Semestre, long>(context);
             filiereRepository = new BaseRepository<Filiere, long>(context);
             chapitreRepository = new BaseRepository<Chapitre, long>(context);
-
-
-
-
+            activiteRepository = new BaseRepository<Activite, long>(context);
         }
-
-       
 
         public int complete()
         {

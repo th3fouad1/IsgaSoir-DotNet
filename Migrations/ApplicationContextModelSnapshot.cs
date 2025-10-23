@@ -37,6 +37,40 @@ namespace isgasoir.Migrations
                     b.ToTable("ModuleStudant");
                 });
 
+            modelBuilder.Entity("isgasoir.Activite", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ChapitreId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Consignes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChapitreId");
+
+                    b.ToTable("activites");
+                });
+
             modelBuilder.Entity("isgasoir.Chapitre", b =>
                 {
                     b.Property<long>("Id")
@@ -49,11 +83,17 @@ namespace isgasoir.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<double>("Duree")
                         .HasColumnType("float");
 
                     b.Property<long>("ModuleId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("Objectifs")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -102,7 +142,7 @@ namespace isgasoir.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<long>("SemId")
+                    b.Property<long?>("SemId")
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
@@ -200,10 +240,21 @@ namespace isgasoir.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("isgasoir.Activite", b =>
+                {
+                    b.HasOne("isgasoir.Chapitre", "Chapitre")
+                        .WithMany("Activities")
+                        .HasForeignKey("ChapitreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Chapitre");
+                });
+
             modelBuilder.Entity("isgasoir.Chapitre", b =>
                 {
                     b.HasOne("isgasoir.Module", "Module")
-                        .WithMany()
+                        .WithMany("Chapitres")
                         .HasForeignKey("ModuleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -215,9 +266,7 @@ namespace isgasoir.Migrations
                 {
                     b.HasOne("isgasoir.Semestre", "Sem")
                         .WithMany("Modules")
-                        .HasForeignKey("SemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SemId");
 
                     b.Navigation("Sem");
                 });
@@ -229,9 +278,19 @@ namespace isgasoir.Migrations
                         .HasForeignKey("FiliereId");
                 });
 
+            modelBuilder.Entity("isgasoir.Chapitre", b =>
+                {
+                    b.Navigation("Activities");
+                });
+
             modelBuilder.Entity("isgasoir.Filiere", b =>
                 {
                     b.Navigation("Semestres");
+                });
+
+            modelBuilder.Entity("isgasoir.Module", b =>
+                {
+                    b.Navigation("Chapitres");
                 });
 
             modelBuilder.Entity("isgasoir.Semestre", b =>
